@@ -1,0 +1,31 @@
+{
+  "n_observations": 1408,
+  "n_plots": 308,
+  "n_sites": 5,
+  "n_campaigns": 13,
+  "baseline_plot_grouped": {
+    "n": 1408,
+    "r2": 0.5507035992058897,
+    "rmse": 2.5002239598540212,
+    "rrmse_pct": 35.305893504843716,
+    "mae": 1.873738948863636,
+    "bias": 0.01891620738636351,
+    "mean_obs": 7.081605113636363,
+    "fold": "OVERALL"
+  },
+  "baseline_loso": {
+    "n": 1408,
+    "r2": 0.46021601402905343,
+    "rmse": 2.74045352260741,
+    "rrmse_pct": 38.69819735260841,
+    "mae": 2.103291796874998,
+    "bias": -0.02948411221591191,
+    "mean_obs": 7.081605113636365,
+    "fold": "OVERALL"
+  },
+  "spatial_exports": {
+    "gpkg": "/home/aryee/Projects/digisylva-uncertainty-lab/outputs/spatial/digisylva_plot_uncertainty_cqr_90.gpkg",
+    "geojson": "/home/aryee/Projects/digisylva-uncertainty-lab/outputs/spatial/digisylva_plot_uncertainty_cqr_90.geojson"
+  },
+  "pdal_thinning_clouds": 120
+}

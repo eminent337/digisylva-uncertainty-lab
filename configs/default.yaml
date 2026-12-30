@@ -1,0 +1,53 @@
+seed: 42
+crs_epsg: 26919
+
+data:
+  raw_dir: data/raw
+  plot_csv: data/raw/DigiSylva_Plot_Data.csv
+  tree_csv: data/raw/DigiSylva_Tree_Data.csv
+  als_dir: data/raw/ALS_Data/ALS_Data
+  manifest_json: data/raw/data_manifest.json
+
+outputs:
+  root: outputs
+  tables_dir: outputs/tables
+  figures_dir: outputs/figures
+  spatial_dir: outputs/spatial
+  reports_dir: outputs/reports
+
+predictors:
+  - p25
+  - p50
+  - p75
+  - p90
+  - max_height
+  - mean_height
+  - point_density_m2
+
+target: agb_mean
+
+model:
+  n_estimators: 1000
+  min_samples_leaf: 1
+  n_jobs: -1
+
+cv:
+  n_splits: 5
+  calibration_fraction: 0.25
+
+uncertainty:
+  alphas:
+    - 0.20
+    - 0.10
+    - 0.05
+  primary_alpha: 0.10
+  qrf_n_estimators: 500
+  qrf_min_samples_leaf: 3
+
+sensitivity:
+  density_bins: [0.0, 5.0, 10.0, 20.0, 40.0, 200.0]
+  thin_fractions: [1.0, 0.75, 0.50, 0.25, 0.10, 0.05]
+  shift_radii_m: [0.0, 0.5, 1.0, 2.0, 3.0, 5.0, 8.0, 10.0]
+  shift_directions: 8
+  max_las_plots_thin: 120
+  max_las_plots_shift: 120

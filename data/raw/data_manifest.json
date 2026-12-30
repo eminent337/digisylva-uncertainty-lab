@@ -1,0 +1,77 @@
+{
+  "dataset": "DigiSylva",
+  "doi": "10.7910/DVN/A3EUOQ",
+  "source_url": "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/A3EUOQ",
+  "citation": "Wei, S., Hayes, D. J., et al. (2026). DigiSylva. Harvard Dataverse. doi:10.7910/DVN/A3EUOQ",
+  "files": {
+    "DigiSylva_Plot_Data.csv": {
+      "bytes": 401231,
+      "sha256": "83dd636290054a8ee59853a7d5aee173f7a6640601dd9db97588730d4596a1e2",
+      "rows": 308,
+      "cols": 430
+    },
+    "DigiSylva_Tree_Data.csv": {
+      "bytes": 3345357,
+      "sha256": "0fce74c508c9e37efdf167e65d4bdcd4a9f3bd9abe61aaeb742fadcb8d502a59",
+      "rows": 6137,
+      "cols": 99
+    },
+    "ALS_Data.zip": {
+      "bytes": 180072337,
+      "sha256": "33829e8b7f22911d64b85ae57b7ee0245ced3820b7fa16d8d2bcacdb0d2e89f9",
+      "extracted_point_clouds": 1408
+    }
+  },
+  "plots_summary": {
+    "n_plots": 308,
+    "duplicate_plot_ids": 0,
+    "sites": {
+      "HL": 95,
+      "PN": 65,
+      "WM": 61,
+      "DD": 57,
+      "SD": 30
+    },
+    "radius_m": [
+      8.92
+    ],
+    "area_m2": [
+      250.0
+    ]
+  },
+  "trees_summary": {
+    "n_trees": 6137,
+    "duplicate_tree_ids": 0,
+    "years": {
+      "2024": 750,
+      "2025": 3233,
+      "2026": 2154
+    },
+    "n_species": 26,
+    "top_species": {
+      "PIRU": 1620,
+      "TSCA": 1197,
+      "ACRU": 835,
+      "ABBA": 552,
+      "PIST": 484,
+      "THOC": 364,
+      "FAGR": 347,
+      "QURU": 257,
+      "BEPA": 174,
+      "POGR": 72
+    }
+  },
+  "als_sample": {
+    "sample_file": "ALS_Data/DD_2010.10.24_ARRA_001.las",
+    "num_points": 224,
+    "bounds": {
+      "maxx": 525150.66,
+      "maxy": 4974560.67,
+      "maxz": 70.52,
+      "minx": 525133.32,
+      "miny": 4974543.37,
+      "minz": 43.82
+    },
+    "srs_name": "PROJCS[\"NAD83 / UTM zone 19N\",GEOGCS[\"NAD83\",DATUM[\"North_American_Datum_1983\",SPHEROID[\"GRS 1980\",6378137,298.257222101,AUTHORITY[\"EPSG\",\"7019\"]],AUTHORITY[\"EPSG\",\"6269\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174"
+  }
+}

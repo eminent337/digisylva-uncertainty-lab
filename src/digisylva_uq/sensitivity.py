@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
+from sklearn.model_selection import GroupKFold
 
 from .baseline import regression_metrics
 
@@ -109,32 +110,45 @@ def geolocation_shift_stress_test(
     shift_radii_m: list[float] = (0.0, 0.5, 1.0, 2.0, 3.0, 5.0, 8.0, 10.0),
     n_directions: int = 8,
     plot_radius_m: float = 8.92,
+    exclude_snags: bool = True,
 ) -> pd.DataFrame:
     """Stress-test plot-level AGB sensitivity to GNSS geolocation misalignment.
 
-    Directly uses the 6,137 real DigiSylva tree polar coordinates (Azimuth, Distance)
-    inside each 8.92 m (250 m2) plot. Shifting the plot center by (r, theta) changes
-    which measured trees fall inside the plot footprint (edge-inclusion/exclusion
-    error), quantifying the lower-bound AGB error caused by GNSS drift.
+    Directly uses the real DigiSylva tree polar coordinates (Azimuth, Distance)
+    inside each plot's true radius (``Radus_m`` column, fallback ``plot_radius_m``).
+    Shifting the plot center by (r, theta) changes which measured trees fall
+    inside the plot footprint (edge-inclusion/exclusion error), quantifying the
+    lower-bound AGB error caused by GNSS drift. Live trees only when
+    ``exclude_snags=True`` (matching ``data.py``).
     """
     trees = pd.read_csv(tree_csv, sep="\t")
-    plots = pd.read_csv(plot_csv, sep="\t")[["Plot", "Area_m2"]].copy()
+    plots_raw = pd.read_csv(plot_csv, sep="\t")
+    plot_cols = ["Plot", "Area_m2"] + (["Radus_m"] if "Radus_m" in plots_raw.columns else [])
+    plots = plots_raw[plot_cols].copy()
+    if exclude_snags and "Snag" in trees.columns:
+        live_mask = trees["Snag"].fillna(0).astype(str).isin(["0", "0.0", "False", "false", "N", "n"])
+        trees = trees.loc[live_mask].copy()
     trees["Plot"] = trees["Tree_ID"].astype(str).str.rsplit("_", n=1).str[0]
     trees["az_rad"] = np.deg2rad(pd.to_numeric(trees["Azimuth"], errors="coerce"))
     trees["dist_m"] = pd.to_numeric(trees["Distance"], errors="coerce")
     trees["biomass_kg"] = pd.to_numeric(trees["Biomass_mean"], errors="coerce")
     trees = trees.dropna(subset=["az_rad", "dist_m", "biomass_kg"]).copy()
-    # Convert tree biomass (kg) per 250 m2 plot to kg/m2 (matching DigiSylva_Plot_Data.csv).
+    # Convert tree biomass (kg) per plot area (m2) to kg/m2 (matching DigiSylva_Plot_Data.csv).
     trees["x_m"] = trees["dist_m"] * np.sin(trees["az_rad"])
     trees["y_m"] = trees["dist_m"] * np.cos(trees["az_rad"])
     trees = trees.merge(plots, on="Plot", how="left")
-    trees["area_m2"] = trees["area_m2"].fillna(250.0) if "area_m2" in trees.columns else trees["Area_m2"].fillna(250.0)
+    trees["area_m2"] = pd.to_numeric(trees["Area_m2"], errors="coerce").fillna(250.0)
+    if "Radus_m" in trees.columns:
+        trees["radius_m"] = pd.to_numeric(trees["Radus_m"], errors="coerce").fillna(plot_radius_m)
+    else:
+        trees["radius_m"] = float(plot_radius_m)
 
-    # Precompute baseline AGB (kg/m2) strictly from trees within plot_radius_m.
+    # Precompute baseline AGB (kg/m2) strictly from trees within each plot's radius.
     plot_groups = list(trees.groupby("Plot"))
     base_agb = []
     for _, grp in plot_groups:
-        in_base = grp["dist_m"].to_numpy() <= plot_radius_m
+        rad = float(grp["radius_m"].iloc[0])
+        in_base = grp["dist_m"].to_numpy() <= rad
         area = float(grp["area_m2"].iloc[0])
         base_agb.append(float(grp["biomass_kg"].to_numpy()[in_base].sum() / area))
     base_arr = np.asarray(base_agb, dtype=float)
@@ -154,13 +168,16 @@ def geolocation_shift_stress_test(
             ty = grp["y_m"].to_numpy()
             tb = grp["biomass_kg"].to_numpy()
             area = float(grp["area_m2"].iloc[0])
-            in_base = grp["dist_m"].to_numpy() <= plot_radius_m
+            rad = float(grp["radius_m"].iloc[0])
+            in_base = grp["dist_m"].to_numpy() <= rad
             n_base = max(1, int(in_base.sum()))
             for theta in (angles if r > 0 else [0.0]):
-                sx = r * np.sin(theta)
-                sy = r * np.cos(theta)
-                d_shift = np.hypot(tx - sx, ty - sy)
-                in_shift = d_shift <= plot_radius_m
+                if r == 0.0:
+                    in_shift = in_base
+                else:
+                    sx = r * np.sin(theta)
+                    sy = r * np.cos(theta)
+                    in_shift = np.hypot(tx - sx, ty - sy) <= rad
                 shifted_agb = float(tb[in_shift].sum() / area)
                 diff = shifted_agb - base_arr[idx]
                 abs_errs.append(abs(diff))
@@ -306,11 +323,15 @@ def pdal_pulse_thinning_experiment(
     X_full = np.asarray([feats_from_h(r["heights"]) for r in loaded], dtype=float)
     y_true = np.asarray([r["agb_mean"] for r in loaded], dtype=float)
     n = len(loaded)
-    perm = rng.permutation(n)
-    k_folds = 5
+    unique_plots = sorted({r["Plot"] for r in loaded})
+    shuffled = rng.permutation(unique_plots)
+    rank_map = {p: i for i, p in enumerate(shuffled)}
+    groups = np.asarray([rank_map[r["Plot"]] for r in loaded], dtype=int)
+    k_folds = min(5, len(unique_plots))
+    gkf = GroupKFold(n_splits=k_folds)
     fold_ids = np.zeros(n, dtype=int)
-    for idx_pos, i in enumerate(perm):
-        fold_ids[i] = idx_pos % k_folds
+    for k, (_, te_idx) in enumerate(gkf.split(X_full, y_true, groups=groups)):
+        fold_ids[te_idx] = k
 
     # Train 5 fold models on full density.
     models = []

@@ -43,20 +43,21 @@ This benchmark reproduces the Random Forest baseline workflow of **Wei & Hayes (
 ### 3. Point-Density Sensitivity vs. Controlled PDAL Pulse Thinning
 
 * **Natural multi-sensor campaigns:** `rRMSE` improves from **`41.8%–42.6%`** (`0–10 pts/m²`) to **`31.9%`** (`40–200 pts/m²`).
-* **Controlled PDAL thinning** (`120` high-density `DigiSylva` `.las` clouds): Removing **95% of returns** (`25.2 → 1.26 pts/m²`) leaves `rRMSE` stable at **`24.9%–25.9%`** (`R² = 0.514–0.553`).
+* **Controlled PDAL thinning** (`120` high-density `DigiSylva` `.las` clouds, plot-grouped 5-fold CV): Removing **95% of returns** (`25.2 → 1.26 pts/m²`) leaves `rRMSE` virtually flat at **`27.5%–28.0%`** (`R² = 0.435–0.455`).
 * **Takeaway:** In `DigiSylva`, the ~10 pp `rRMSE` difference across natural density bins is dominated by **sensor/campaign and temporal-lag effects** rather than pulse density alone.
 
-### 4. Geolocation Misalignment Stress Test (304 plots, 8 directions)
+### 4. Geolocation Misalignment Stress Test (304 plots, live trees, 8 directions)
 
 | Shift (m) | Median \|Error\| (%) | P90 \|Error\| (%) | RMSE Error (kg/m²) | Trees Excluded (%) |
 | ---: | ---: | ---: | ---: | ---: |
-| 0.5 | 0.0% | 10.5% | 0.71 | 3.0% |
-| 1.0 | 2.7% | 17.6% | 0.98 | 6.1% |
-| **3.0** | **17.4%** | **40.7%** | **2.23** | **19.8%** |
-| 5.0 | 33.7% | 57.2% | 3.45 | 34.2% |
-| 10.0 | 68.1% | 89.8% | 6.08 | 66.9% |
+| 0.0 | 0.0% | 0.0% | 0.00 | 0.0% |
+| 0.5 | 0.0% | 10.7% | 0.70 | 3.0% |
+| 1.0 | 2.6% | 18.8% | 0.98 | 6.2% |
+| **3.0** | **17.3%** | **40.9%** | **2.19** | **19.7%** |
+| 5.0 | 33.7% | 57.5% | 3.39 | 34.2% |
+| 10.0 | 68.1% | 89.9% | 5.96 | 66.9% |
 
-At **3.0 m** (typical consumer GNSS error under forest canopy), plot-boundary misalignment error (`RMSE = 2.23 kg/m²`) rivals the entire RF model error (`2.50 kg/m²`).
+At **3.0 m** (typical consumer GNSS error under forest canopy), plot-boundary misalignment error (`RMSE = 2.19 kg/m²`) approaches the entire RF model error (`2.50 kg/m²`).
 
 ### 5. Temporal-Lag Error & Allometric Disagreement
 
@@ -117,7 +118,7 @@ digisylva-uncertainty-lab/
 
 ## Known Limitations & Honest Notes
 
-* `0.0 m` geolocation shift reports `0.02%` tree exclusion due to floating-point rounding on trees positioned directly on the `8.92 m` boundary.
+* GNSS shift stress test uses live trees (`Snag == 0`, matching `data.py`) and each plot's `Radus_m` column, short-circuiting `r = 0.0 m` to exact zero error (`0.00%` exclusion). Because trees outside the plot circle are not recorded in `DigiSylva`, shift errors represent a strict exclusion lower bound.
 * Controlled PDAL thinning uses a 2nd-percentile local ground proxy on plot `.las` clouds; absolute magnitudes differ slightly from pre-normalized campaign rasters, which is why thinning is analyzed relative to its own full-density baseline (`n = 120` clouds).
 * Raw `DigiSylva` data files (`data/raw/*.csv`, `ALS_Data.zip`, `.las`) are gitignored; `data/raw/data_manifest.json` preserves exact SHA-256 checksums and schema audit metadata.
 * `CQR_Mondrian` falls back to the global conformal quantile on unseen LOSO test sites where no site-specific calibration plots exist.

@@ -125,10 +125,18 @@ digisylva-uncertainty-lab/
 
 ## Data & Literature Citations
 
-* Wei, S., Hayes, D. J., et al. (2026). *DigiSylva*. Harvard Dataverse. `https://doi.org/10.7910/DVN/A3EUOQ`
-* Wei, S., & Hayes, D. J. (2026). *Scientific Data* (`doi:10.1038/s41597-026-09118-7`)
-* Romano, Y., Patterson, E., & Candès, E. (2019). Conformalized Quantile Regression. *NeurIPS*.
-* Wheatland Geospatial Lab (2026). Geolocation misalignment in ALS biomass model calibration. *Forestry* (`doi:10.1093/forestry/cpag089`).
+### DigiSylva Data & Forest LiDAR Literature
+* Wei, X., Hayes, D. J., Ma, L., Daniels, G., Owen, A., Zhao, J., et al. (2026). *DigiSylva*. Harvard Dataverse. `https://doi.org/10.7910/DVN/A3EUOQ`
+* Wei, X., Hayes, D. J., Ma, L., Zhao, J., Daniels, G., White, J. C., et al. (2026). *DigiSylva: a plot-level dataset of forest attributes integrating field and airborne laser scanning measurements across the boreal-temperate ecotone of the northeastern United States*. Earth System Science Data Discussions. `https://doi.org/10.5194/essd-2026-773`
+* Wei, X., & Hayes, D. J. (2026). *Annual airborne laser scanning-based forest aboveground biomass and stem volume maps for Maine, USA*. Scientific Data. `https://doi.org/10.1038/s41597-026-09118-7`
+* Wei, X., Hayes, D. J., McHale, G., & Weiskittel, A. (2026). *Influence of geolocation misalignment on airborne laser scanning-based forest biomass model calibration in structurally complex mixed forests*. Forestry: An International Journal of Forest Research, cpag089. `https://doi.org/10.1093/forestry/cpag089`
+
+### Statistical & Spatial Methodology
+* Meinshausen, N. (2006). *Quantile Regression Forests*. Journal of Machine Learning Research, 7, 983–999.
+* Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J., & Wasserman, L. (2018). *Distribution-Free Predictive Inference for Regression*. Journal of the American Statistical Association, 113(523), 1094–1111. `https://doi.org/10.1080/01621459.2017.1307116`
+* Romano, Y., Patterson, E., & Candès, E. (2019). *Conformalized Quantile Regression*. Advances in Neural Information Processing Systems (NeurIPS), 32.
+* Gneiting, T., & Raftery, A. E. (2007). *Strictly Proper Scoring Rules, Prediction, and Estimation*. Journal of the American Statistical Association, 102(477), 359–378. `https://doi.org/10.1198/016214506000001437`
+* Moran, P. A. P. (1950). *Notes on Continuous Stochastic Phenomena*. Biometrika, 37(1/2), 17–23. `https://doi.org/10.1093/biomet/37.1-2.17`
 
 ## Author
 
